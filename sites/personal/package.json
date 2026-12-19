@@ -1,0 +1,1 @@
+{"name":"@yuweb/site-personal","private":true,"type":"module","dependencies":{"@yuweb/framework":"*","marked":"18.4.2"}}

@@ -1,0 +1,8 @@
+{
+  "name": "@yuweb/framework",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "bin": { "yuweb": "./src/cli.ts" },
+  "engines": { "node": ">=22.18" }
+}
