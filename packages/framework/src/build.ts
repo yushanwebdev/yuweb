@@ -3,7 +3,7 @@ import { readFile, mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { listFiles } from "./content.ts";
-import { planEmit, writeOutput, type FileRecord, type ManifestEntry } from "./emit.ts";
+import { canonicalPath, planEmit, writeOutput, type FileRecord, type ManifestEntry } from "./emit.ts";
 import { html, isHtml, renderToString, trusted, type Html } from "./html.ts";
 import { compileModules, type ModuleGraph } from "./modules.ts";
 import { isRouteSegment, outputPathToRoute, relativeHref, routeOfTarget, routeToOutputPath, validateRoute } from "./routes.ts";
@@ -111,7 +111,10 @@ export async function build(
   const outDir = o.outDir !== undefined ? resolve(o.outDir)
     : config.outDir !== undefined ? resolve(siteDir, config.outDir) : join(siteDir, "dist");
   const manifestPath = o.manifestPath === undefined ? undefined : resolve(o.manifestPath);
-  if (manifestPath !== undefined && (manifestPath === outDir || manifestPath.startsWith(outDir + sep))) {
+  // Compare real locations: a symlinked parent must not hide that the manifest is inside the output.
+  const realOut = canonicalPath(outDir);
+  const realManifest = manifestPath === undefined ? undefined : canonicalPath(manifestPath);
+  if (realManifest !== undefined && (realManifest === realOut || realManifest.startsWith(realOut + sep))) {
     throw new Error(`manifest path ${o.manifestPath} must be outside the output directory`);
   }
   const site: SiteInfo = Object.freeze({ origin: config.origin, lang: config.lang ?? "en", siteDir });

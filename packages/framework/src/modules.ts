@@ -32,31 +32,79 @@ export function stripTypes(source: string): string {
   }
 }
 
-/** Replace comments with spaces (keeping newlines) so specifier scanning ignores them. */
-function maskComments(src: string): string {
+// After these keywords a "/" starts a regular expression, not a division.
+const REGEX_AFTER_WORD: ReadonlySet<string> = new Set([
+  "return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case", "do", "else", "yield", "await",
+]);
+// After these characters a "/" starts a regular expression. After an identifier,
+// number, string, ")", "]" or "}" it is a division.
+const REGEX_AFTER_CHAR = "(,=:[!&|?{;+-*%<>~^";
+const isIdent = (c: string): boolean => /[A-Za-z0-9_$]/.test(c);
+
+/** End index (exclusive, flags included) of the regex literal starting at i, or -1 if there is none on this line. */
+function regexEnd(src: string, i: number): number {
+  let inClass = false;
+  for (let j = i + 1; j < src.length; j++) {
+    const c = src.charAt(j);
+    if (c === "\\") { j++; continue; }
+    if (c === "\n") return -1;
+    if (c === "[") inClass = true;
+    else if (c === "]") inClass = false;
+    else if (c === "/" && !inClass) {
+      let k = j + 1;
+      while (k < src.length && /[a-z]/.test(src.charAt(k))) k++;
+      return k;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Replace comments and regular-expression literals with spaces (keeping
+ * newlines) so specifier scanning sees neither. Regex literals matter because
+ * `/https?:\/\//` ends in "//", which would otherwise read as a line comment
+ * and hide an import after it on the same line.
+ */
+export function maskComments(src: string): string {
   let out = "";
   let i = 0;
   const n = src.length;
+  let prevChar = ""; // last significant character of code
+  let prevWord = ""; // identifier ending at prevChar, if any
+  const blank = (from: number, to: number): string => src.slice(from, to).replace(/[^\n]/g, " ");
   while (i < n) {
     const c = src.charAt(i);
     const d = src.charAt(i + 1);
     if (c === "/" && d === "/") {
-      while (i < n && src.charAt(i) !== "\n") { out += " "; i++; }
+      const end = src.indexOf("\n", i);
+      const stop = end === -1 ? n : end;
+      out += blank(i, stop); i = stop;
     } else if (c === "/" && d === "*") {
-      out += "  "; i += 2;
-      while (i < n && !(src.charAt(i) === "*" && src.charAt(i + 1) === "/")) {
-        out += src.charAt(i) === "\n" ? "\n" : " "; i++;
-      }
-      if (i < n) { out += "  "; i += 2; }
+      const end = src.indexOf("*/", i + 2);
+      const stop = end === -1 ? n : end + 2;
+      out += blank(i, stop); i = stop;
+    } else if (c === "/" && (prevChar === "" || REGEX_AFTER_CHAR.includes(prevChar) || (isIdent(prevChar) && REGEX_AFTER_WORD.has(prevWord)))) {
+      const end = regexEnd(src, i);
+      if (end === -1) { out += c; i++; prevChar = c; prevWord = ""; continue; }
+      out += blank(i, end); i = end;
+      prevChar = ")"; prevWord = ""; // a regex is a value: a following "/" divides
     } else if (c === '"' || c === "'" || c === "`") {
-      out += c; i++;
+      const from = i;
+      i++;
       while (i < n && src.charAt(i) !== c) {
-        if (src.charAt(i) === "\\") { out += src.charAt(i); i++; }
-        if (i < n) { out += src.charAt(i); i++; }
-        if (c !== "`" && src.charAt(i) === "\n") break;
+        if (src.charAt(i) === "\\") i++;
+        else if (c !== "`" && src.charAt(i) === "\n") break;
+        i++;
       }
-      if (i < n) { out += src.charAt(i); i++; }
-    } else { out += c; i++; }
+      if (i < n) i++;
+      out += src.slice(from, i); // strings are kept: specifiers live in them
+      prevChar = c; prevWord = "";
+    } else {
+      out += c; i++;
+      if (/\s/.test(c)) continue;
+      prevWord = isIdent(c) ? (isIdent(prevChar) ? prevWord + c : c) : "";
+      prevChar = c;
+    }
   }
   return out;
 }

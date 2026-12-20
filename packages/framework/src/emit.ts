@@ -1,6 +1,7 @@
 // Output planning, validation and atomic writing (spec §5).
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, parse, resolve, sep } from "node:path";
 
@@ -110,6 +111,30 @@ export function manifestOf(files: readonly FileRecord[]): readonly ManifestEntry
     .sort((a, b) => byCodeUnit(a.path, b.path));
 }
 
+/**
+ * Absolute path with every existing ancestor resolved through symlinks (and, on
+ * case-insensitive file systems, to its on-disk spelling), so the guard compares
+ * the directories that will really be written, not their spellings. The parts
+ * that do not exist yet are appended unchanged.
+ */
+export function canonicalPath(p: string): string {
+  const abs = resolve(p);
+  const missing: string[] = [];
+  let head = abs;
+  for (;;) {
+    try {
+      return join(realpathSync.native(head), ...missing);
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") throw e;
+    }
+    const parent = dirname(head);
+    if (parent === head) return abs;
+    missing.unshift(basename(head));
+    head = parent;
+  }
+}
+
 const isInside = (child: string, parent: string): boolean => child === parent || child.startsWith(parent.endsWith(sep) ? parent : parent + sep);
 
 export async function writeOutput(
@@ -118,19 +143,21 @@ export async function writeOutput(
   guard: Readonly<{ mustNotContain: readonly string[]; mustNotBeInside: readonly string[] }>,
 ): Promise<readonly ManifestEntry[]> {
   const out = resolve(outDir);
+  const real = canonicalPath(out); // guard on the real location (symlinked parents, see test)
   const refuse = (why: string): never => {
     throw new Error(`refusing to write output to ${out}: ${why}`);
   };
-  if (out === parse(out).root) refuse("it is the file system root");
-  const home = resolve(homedir());
-  if (isInside(home, out)) refuse("it is the home directory or one of its parents");
+  const via = real === out ? "" : ` (really ${real})`;
+  if (real === parse(real).root) refuse(`it is the file system root${via}`);
+  const home = canonicalPath(homedir());
+  if (isInside(home, real)) refuse(`it is the home directory or one of its parents${via}`);
   for (const raw of guard.mustNotContain) {
-    const m = resolve(raw);
-    if (isInside(m, out)) refuse(`it is, or contains, ${m}`);
+    const m = canonicalPath(raw);
+    if (isInside(m, real)) refuse(`it is, or contains, ${m}${via}`);
   }
   for (const raw of guard.mustNotBeInside) {
-    const m = resolve(raw);
-    if (isInside(out, m)) refuse(`it is inside ${m}`);
+    const m = canonicalPath(raw);
+    if (isInside(real, m)) refuse(`it is inside ${m}${via}`);
   }
   const problems: string[] = [];
   for (const f of files) {

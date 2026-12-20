@@ -162,3 +162,71 @@ describe("writeOutput", () => {
     assert.deepEqual(await readdir(base), ["out"]);
   });
 });
+
+// Regression (PR review): the guard compared spellings, so an output path whose
+// parent is a symlink into the site passed it and the build deleted real sources.
+import { symlink, stat } from "node:fs/promises";
+import { canonicalPath } from "../src/emit.ts";
+
+describe("writeOutput guard follows symlinks", () => {
+  const setup = async () => {
+    const base = await mkdtemp(join(tmpdir(), "emit-alias-"));
+    const site = join(base, "site");
+    await mkdir(join(site, "routes"), { recursive: true });
+    await writeFile(join(site, "routes", "index.ts"), "export default 1;\n");
+    await symlink(site, join(base, "alias"));
+    const s = (p: string): string => join(site, p);
+    const guard = {
+      mustNotContain: [site, s("routes"), s("static"), s("modules"), s("site.config.ts")],
+      mustNotBeInside: [s("routes"), s("static"), s("modules")],
+    };
+    return { base, site, guard };
+  };
+
+  test("an alias of a protected directory is refused and the sources survive", async () => {
+    const { base, site, guard } = await setup();
+    try {
+      await assert.rejects(writeOutput(join(base, "alias", "routes"), [{ path: "x.html", contents: "x" }], guard), /really .*site.routes/);
+      await assert.rejects(writeOutput(join(base, "alias", "routes", "sub"), [{ path: "x.html", contents: "x" }], guard), /inside/);
+      await assert.rejects(writeOutput(join(base, "alias"), [{ path: "x.html", contents: "x" }], guard), /contains/);
+      assert.equal((await readFile(join(site, "routes", "index.ts"), "utf8")), "export default 1;\n");
+    } finally {
+      await rm(base, { recursive: true, force: true });
+    }
+  });
+
+  test("an output directory that is itself a symlink to sources is refused", async () => {
+    const { base, site, guard } = await setup();
+    try {
+      await symlink(join(site, "routes"), join(base, "dist"));
+      await assert.rejects(writeOutput(join(base, "dist"), [{ path: "x.html", contents: "x" }], guard), /routes/);
+      assert.ok((await stat(join(site, "routes", "index.ts"))).isFile());
+    } finally {
+      await rm(base, { recursive: true, force: true });
+    }
+  });
+
+  test("a legitimate output reached through an alias still works", async () => {
+    const { base, site, guard } = await setup();
+    try {
+      await writeOutput(join(base, "alias", "dist"), [{ path: "x.html", contents: "x" }], guard);
+      assert.equal(await readFile(join(site, "dist", "x.html"), "utf8"), "x");
+    } finally {
+      await rm(base, { recursive: true, force: true });
+    }
+  });
+
+  test("canonicalPath resolves existing ancestors and keeps the missing tail", async () => {
+    const { base, site } = await setup();
+    try {
+      assert.equal(canonicalPath(join(base, "alias", "not", "yet")), join(await realpathOf(site), "not", "yet"));
+    } finally {
+      await rm(base, { recursive: true, force: true });
+    }
+  });
+});
+
+async function realpathOf(p: string): Promise<string> {
+  const { realpath } = await import("node:fs/promises");
+  return realpath(p);
+}

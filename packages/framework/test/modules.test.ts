@@ -116,3 +116,47 @@ describe("compileModules", () => {
     assert.ok(r.stderr.includes("CustomWarning"), r.stderr);
   });
 });
+
+// Regression (PR review): a regex literal ending in "//" was read as a line
+// comment and hid the import after it on the same line.
+import { maskComments, scanDependencies } from "../src/modules.ts";
+
+describe("dependency scanning: regex literals vs comments vs division", () => {
+  const specs = (src: string): readonly string[] => {
+    const problems: string[] = [];
+    const deps = scanDependencies(src, problems, "t");
+    assert.deepEqual(problems, []);
+    return deps.map((d) => d.specifier);
+  };
+  test("a regex ending in // does not hide a following import", () => {
+    assert.deepEqual(specs("const re = /https?:\\/\\//; import './dep.js';"), ["./dep.js"]);
+  });
+  test("regexes in other positions are masked, including / inside a class", () => {
+    assert.deepEqual(specs("f(/a\\/\\//g, 1); import './a.js';"), ["./a.js"]);
+    assert.deepEqual(specs("const c = [/[/]/, /x/]; import './b.js';"), ["./b.js"]);
+    assert.deepEqual(specs("function g() { return /import '.\\/no.js'/.test(s); }"), []);
+    assert.deepEqual(specs("if (typeof /x/ === 'object') {} import './c.js';"), ["./c.js"]);
+  });
+  test("division is not mistaken for a regex", () => {
+    assert.deepEqual(specs("const x = a / b / c; import './d.js';"), ["./d.js"]);
+    assert.deepEqual(specs("const y = (a + 1) / 2; // import './no.js'\nimport './e.js';"), ["./e.js"]);
+    assert.deepEqual(specs("const z = arr[0] / 2 /* import './no.js' */; import './f.js';"), ["./f.js"]);
+  });
+  test("comments still hide imports; strings are kept", () => {
+    assert.deepEqual(specs("// import './no.js'\n/* import './no2.js' */ import './g.js';"), ["./g.js"]);
+    // Same length, newlines kept: offsets in the masked text match the source.
+    assert.equal(maskComments("a /* x\ny */ b"), `a${" ".repeat(5)}\n${" ".repeat(5)}b`);
+  });
+  test("compileModules emits the dependency that the regex used to hide", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "mods-regex-"));
+    try {
+      await writeFile(join(dir, "entry.ts"), "const re: RegExp = /https?:\\/\\//; import './dep.js'; void re;\n");
+      await writeFile(join(dir, "dep.ts"), "export const x: number = 1;\n");
+      const g = await compileModules(dir, ["entry"]);
+      assert.deepEqual(g.files.map((f) => f.path).sort(), ["assets/modules/dep.js", "assets/modules/entry.js"]);
+      assert.deepEqual(g.pages.get("entry")?.preloads, ["/assets/modules/dep.js"]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
