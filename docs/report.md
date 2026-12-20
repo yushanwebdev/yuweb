@@ -16,7 +16,8 @@ via @lhci/cli 0.18.0. All content is placeholder.
 | Removal (drop the last battery opt-in, rebuild) | `npm run test:removal` | **pass**: 21 → 17 files; exactly the 4 module files gone; every other file byte-identical except the contact page, which differs only by the 3 asset tags |
 | HTML validation (Nu Html Checker) | `npm run test:html` | **pass**, 82 files, 0 errors (incl. the 422 error page) |
 | Browser tests, Chromium, JS off unless noted | `npm run test:e2e:local` | **pass**, 47/47 |
-| Browser tests, Firefox + WebKit | CI only | **pending** first CI run |
+| Browser tests, Chromium + Firefox + WebKit | GitHub Actions | **pass**, 141/141 (second run; the first run's 2 failures are listed below) |
+| Lighthouse in CI | GitHub Actions `lighthouse` job | **pass** (report uploaded as an artifact) |
 | Lighthouse baseline (mobile, 5 runs, medians) | `npm run lighthouse` | score 100; LCP 753 ms; CLS 0; TBT 0 ms; 3.9–12.4 KB per page (7 page types) |
 | Manual: screen readers, real devices | `docs/manual-checks.md` | **not done**, needs a person |
 
@@ -43,6 +44,12 @@ baseline, which needs real content and images. Full table: `reports/sizes.md`.
    explicit page background (ratio 1.75:1). Explicit colours set for both schemes.
 4. **Lighthouse measured 5 arbitrary pages** (lhci autodiscovery limit): now 7
    explicit page types.
+5. **First CI run, 139/141** (found only off Chromium):
+   - Firefox: with scripting off, Playwright cannot read page JS properties;
+     the `<details name>` test now checks the reflected `open` attribute.
+   - WebKit: the copy-email button used engine-default colours that failed
+     contrast in dark mode; it now has explicit colours in both schemes and a
+     forced-colours rule.
 
 Mutation check: removing focus styles from the personal stylesheet made the
 keyboard test fail on all three personal builds, as it should.
@@ -62,7 +69,6 @@ keyboard test fail on all three personal builds, as it should.
 
 - **Deployment, real form delivery, cache/compression headers** (R p.13, p.16
   stage 1): needs your choice of host and mail provider.
-- **Firefox and WebKit**: configured in CI; not runnable in this container.
 - **Field performance data**: needs real traffic. A measuring script would
   break the zero-JavaScript rule; CrUX is the option once traffic qualifies.
 - **Screen readers and real phones**: `docs/manual-checks.md`.
