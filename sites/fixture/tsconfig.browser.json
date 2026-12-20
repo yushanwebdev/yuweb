@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.browser.base.json", "include": ["modules/**/*.ts"] }

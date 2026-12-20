@@ -1,0 +1,22 @@
+:root { color-scheme: light dark; font-family: Georgia, "Times New Roman", serif; line-height: 1.55; }
+body { margin: 0; padding: 0 1rem 2rem; max-inline-size: 44rem; margin-inline: auto; }
+h1, h2 { line-height: 1.2; }
+a { color: #8a3b00; }
+@media (prefers-color-scheme: dark) { a { color: #ffb37a; } }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.skip-link { position: absolute; inset-block-start: -4rem; }
+.skip-link:focus { inset-block-start: 0.5rem; }
+nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0; }
+nav a { display: inline-block; padding: 0.5rem 0.25rem; min-block-size: 2.75rem; }
+nav a[aria-current="page"] { font-weight: bold; }
+details { border: 1px solid; border-radius: 0.25rem; padding: 0.5rem 1rem; margin-block-end: 0.5rem; }
+summary { cursor: pointer; font-weight: bold; padding-block: 0.25rem; }
+fieldset { border: 1px solid; margin-block-end: 1rem; }
+label { margin-inline-end: 1rem; display: inline-block; padding-block: 0.5rem; }
+.items { list-style: none; padding: 0; }
+.items li { padding: 0.5rem 0; border-block-end: 1px solid; }
+.filter:has(#f-veg:checked) .items li:not([data-kind="veg"]),
+.filter:has(#f-meat:checked) .items li:not([data-kind="meat"]),
+.filter:has(#f-sweet:checked) .items li:not([data-kind="sweet"]) { display: none; }
+button { font: inherit; padding: 0.5rem 1rem; min-block-size: 2.75rem; }
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight; } }

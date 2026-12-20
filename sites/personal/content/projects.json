@@ -1,0 +1,126 @@
+[
+  {
+    "slug": "atlas-notes",
+    "title": "Atlas Notes",
+    "summary": "Placeholder summary for Atlas Notes: a short description of what it does and why it exists.",
+    "year": 2015,
+    "tags": [
+      "web",
+      "tools"
+    ],
+    "featured": true,
+    "url": "https://example.com/projects/atlas-notes",
+    "image": "/assets/project-atlas-notes.svg"
+  },
+  {
+    "slug": "pixel-garden",
+    "title": "Pixel Garden",
+    "summary": "Placeholder summary for Pixel Garden: a short description of what it does and why it exists.",
+    "year": 2016,
+    "tags": [
+      "art",
+      "canvas"
+    ],
+    "featured": true,
+    "image": "/assets/project-pixel-garden.svg"
+  },
+  {
+    "slug": "quiet-server",
+    "title": "Quiet Server",
+    "summary": "Placeholder summary for Quiet Server: a short description of what it does and why it exists.",
+    "year": 2017,
+    "tags": [
+      "backend",
+      "node"
+    ],
+    "featured": true,
+    "url": "https://example.com/projects/quiet-server",
+    "image": "/assets/project-quiet-server.svg"
+  },
+  {
+    "slug": "tidy-tables",
+    "title": "Tidy Tables",
+    "summary": "Placeholder summary for Tidy Tables: a short description of what it does and why it exists.",
+    "year": 2018,
+    "tags": [
+      "data",
+      "ui"
+    ],
+    "featured": false,
+    "image": "/assets/project-tidy-tables.svg"
+  },
+  {
+    "slug": "signal-board",
+    "title": "Signal Board",
+    "summary": "Placeholder summary for Signal Board: a short description of what it does and why it exists.",
+    "year": 2019,
+    "tags": [
+      "dashboard"
+    ],
+    "featured": false,
+    "url": "https://example.com/projects/signal-board",
+    "image": "/assets/project-signal-board.svg"
+  },
+  {
+    "slug": "paper-maps",
+    "title": "Paper Maps",
+    "summary": "Placeholder summary for Paper Maps: a short description of what it does and why it exists.",
+    "year": 2020,
+    "tags": [
+      "maps",
+      "svg"
+    ],
+    "featured": false,
+    "image": "/assets/project-paper-maps.svg"
+  },
+  {
+    "slug": "small-queue",
+    "title": "Small Queue",
+    "summary": "Placeholder summary for Small Queue: a short description of what it does and why it exists.",
+    "year": 2021,
+    "tags": [
+      "backend",
+      "queue"
+    ],
+    "featured": false,
+    "url": "https://example.com/projects/small-queue",
+    "image": "/assets/project-small-queue.svg"
+  },
+  {
+    "slug": "rhythm-lab",
+    "title": "Rhythm Lab",
+    "summary": "Placeholder summary for Rhythm Lab: a short description of what it does and why it exists.",
+    "year": 2022,
+    "tags": [
+      "audio",
+      "web"
+    ],
+    "featured": false,
+    "image": "/assets/project-rhythm-lab.svg"
+  },
+  {
+    "slug": "open-ledger",
+    "title": "Open Ledger",
+    "summary": "Placeholder summary for Open Ledger: a short description of what it does and why it exists.",
+    "year": 2023,
+    "tags": [
+      "finance",
+      "data"
+    ],
+    "featured": false,
+    "url": "https://example.com/projects/open-ledger",
+    "image": "/assets/project-open-ledger.svg"
+  },
+  {
+    "slug": "field-guide",
+    "title": "Field Guide",
+    "summary": "Placeholder summary for Field Guide: a short description of what it does and why it exists.",
+    "year": 2024,
+    "tags": [
+      "docs",
+      "writing"
+    ],
+    "featured": false,
+    "image": "/assets/project-field-guide.svg"
+  }
+]

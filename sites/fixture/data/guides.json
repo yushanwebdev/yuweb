@@ -1,0 +1,32 @@
+[
+  {
+    "topic": "knives",
+    "title": "Caring for knives",
+    "intro": "A sharp knife is a safe knife.",
+    "tips": [
+      "Hone before each use.",
+      "Never put knives in the dishwasher.",
+      "Store them on a magnetic strip or in a block."
+    ]
+  },
+  {
+    "topic": "pantry",
+    "title": "Stocking a pantry",
+    "intro": "A short list of things worth always having.",
+    "tips": [
+      "Tinned tomatoes and pulses.",
+      "Rice, pasta and flour.",
+      "Good oil, vinegar and salt."
+    ]
+  },
+  {
+    "topic": "timing",
+    "title": "Timing a meal",
+    "intro": "Work backwards from when you want to eat.",
+    "tips": [
+      "Start the longest item first.",
+      "Prep while things simmer.",
+      "Rest meat while you finish sides."
+    ]
+  }
+]

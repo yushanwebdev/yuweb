@@ -1,0 +1,48 @@
+{
+  "summary": "Placeholder summary: a few sentences about experience and focus.",
+  "experience": [
+    {
+      "role": "Senior Engineer",
+      "org": "Example Corp",
+      "start": "2021",
+      "end": "Present",
+      "points": [
+        "Placeholder achievement one.",
+        "Placeholder achievement two."
+      ]
+    },
+    {
+      "role": "Engineer",
+      "org": "Sample Labs",
+      "start": "2017",
+      "end": "2021",
+      "points": [
+        "Placeholder achievement three.",
+        "Placeholder achievement four."
+      ]
+    },
+    {
+      "role": "Junior Developer",
+      "org": "Demo Studio",
+      "start": "2014",
+      "end": "2017",
+      "points": [
+        "Placeholder achievement five."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Placeholder Studies",
+      "school": "Example University",
+      "year": "2014"
+    }
+  ],
+  "skills": [
+    "HTML and CSS",
+    "TypeScript",
+    "Accessibility",
+    "Node.js",
+    "Technical writing"
+  ]
+}
