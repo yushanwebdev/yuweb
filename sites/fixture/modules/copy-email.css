@@ -1,3 +1,17 @@
-.copy-email-button { margin-inline: 0.25rem; }
+/* Explicit colours: default button colours differ per engine and failed
+   contrast in WebKit's dark scheme. */
+.copy-email-button {
+  margin-inline: 0.25rem;
+  color: #1f1a16;
+  background: #f3e6da;
+  border: 1px solid #8a3b00;
+  border-radius: 0.25rem;
+}
+@media (prefers-color-scheme: dark) {
+  .copy-email-button { color: #f3ede7; background: #3a2c22; border-color: #ffb37a; }
+}
+@media (forced-colors: active) {
+  .copy-email-button { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+}
 .copy-email-status { font-size: 0.9em; }
 .copy-email-fallback { display: inline-block; margin-block-start: 0.5rem; padding: 0.25rem 0.5rem; border: 1px solid; user-select: all; }

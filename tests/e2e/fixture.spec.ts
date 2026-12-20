@@ -22,11 +22,13 @@ test.describe("fixture site, JavaScript disabled", () => {
     const details = page.locator("details[name]");
     const n = await details.count();
     expect(n).toBeGreaterThanOrEqual(2);
+    // Check the reflected `open` attribute, not the JS property: with scripting
+    // disabled, Firefox does not let Playwright read page JS properties.
     await details.nth(0).locator("summary").click();
-    await expect(details.nth(0)).toHaveJSProperty("open", true);
+    await expect(details.nth(0)).toHaveAttribute("open");
     await details.nth(1).locator("summary").click();
-    await expect(details.nth(1)).toHaveJSProperty("open", true);
-    const firstOpen = await details.nth(0).evaluate((d) => (d as HTMLDetailsElement).open);
+    await expect(details.nth(1)).toHaveAttribute("open");
+    const firstOpen = (await details.nth(0).getAttribute("open")) !== null;
     if (!firstOpen) {
       await expect(page.locator("details[open]")).toHaveCount(1);
     } else {
