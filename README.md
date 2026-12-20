@@ -28,6 +28,14 @@ npm run check                          # everything except Firefox/WebKit and Li
 Edit content in `sites/personal/content/` (profile, projects, CV, posts in
 Markdown). Replace `you@example.com` before deploying.
 
+## Commit messages
+
+Every commit follows [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/),
+e.g. `fix(routes): reject routes without a trailing slash`. `npm install`
+installs a `commit-msg` hook that checks each message; CI checks every commit
+in a pull request and its title. Check your branch before pushing with
+`npm run test:commits`. Rules: `docs/decisions/0014-conventional-commits.md`.
+
 ## Building a site with the framework
 
 ```

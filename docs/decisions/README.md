@@ -21,3 +21,4 @@ change if the decision is reversed. Costs marked *measured* come from
 | [0011](0011-no-live-reload.md) | Dev server does not inject live reload | Adopted |
 | [0012](0012-build-rejects-scripts.md) | The build rejects scripts on pages that did not opt in | Adopted |
 | [0013](0013-deferred-primitives.md) | Signals, router, hydration, stores, server code: not built | Declined for now |
+| [0014](0014-conventional-commits.md) | Every commit follows Conventional Commits 1.0.0 | Adopted |

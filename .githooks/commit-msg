@@ -1,0 +1,5 @@
+#!/bin/sh
+# Rejects commit messages that are not Conventional Commits 1.0.0.
+# Installed by `npm install` / `npm ci` (the "prepare" script sets core.hooksPath).
+# fixup!/squash!/amend! commits are allowed locally; CI rejects them.
+exec node "$(git rev-parse --show-toplevel)/tests/tools/check-commits.ts" --message-file "$1" --allow-autosquash
