@@ -1,1 +1,13 @@
-{"name":"@yuweb/site-personal","private":true,"type":"module","dependencies":{"@yuweb/framework":"*","marked":"18.4.2"}}
+{
+  "name": "@yuweb/site-personal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "yuweb build",
+    "dev": "yuweb dev"
+  },
+  "dependencies": {
+    "@yuweb/framework": "*",
+    "marked": "18.4.2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@yuweb/site-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "yuweb build",
+    "dev": "yuweb dev"
+  },
+  "dependencies": {
+    "@yuweb/framework": "*"
+  }
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "lentil-soup",
+    "title": "Lentil soup",
+    "kind": "veg",
+    "minutes": 35,
+    "summary": "A thick, warming soup from pantry staples.",
+    "ingredients": [
+      "1 cup red lentils",
+      "1 onion",
+      "2 carrots",
+      "4 cups stock"
+    ],
+    "steps": [
+      "Chop the onion and carrots.",
+      "Simmer everything for 25 minutes.",
+      "Blend lightly and season."
+    ]
+  },
+  {
+    "slug": "roast-chicken",
+    "title": "Roast chicken",
+    "kind": "meat",
+    "minutes": 90,
+    "summary": "A simple Sunday roast with crisp skin.",
+    "ingredients": [
+      "1 whole chicken",
+      "Salt",
+      "Lemon",
+      "Thyme"
+    ],
+    "steps": [
+      "Salt the chicken a day ahead.",
+      "Roast at 220 °C for 20 minutes.",
+      "Lower to 180 °C and roast until done."
+    ]
+  },
+  {
+    "slug": "apple-crumble",
+    "title": "Apple crumble",
+    "kind": "sweet",
+    "minutes": 50,
+    "summary": "Tart apples under a buttery crumb.",
+    "ingredients": [
+      "5 apples",
+      "100 g butter",
+      "150 g flour",
+      "80 g sugar"
+    ],
+    "steps": [
+      "Slice the apples into a dish.",
+      "Rub butter into flour and sugar.",
+      "Bake for 35 minutes."
+    ]
+  },
+  {
+    "slug": "tomato-pasta",
+    "title": "Tomato pasta",
+    "kind": "veg",
+    "minutes": 20,
+    "summary": "Fast weeknight pasta with a simple sauce.",
+    "ingredients": [
+      "300 g pasta",
+      "1 tin tomatoes",
+      "2 garlic cloves",
+      "Olive oil"
+    ],
+    "steps": [
+      "Boil the pasta.",
+      "Cook garlic and tomatoes for 10 minutes.",
+      "Toss together."
+    ]
+  },
+  {
+    "slug": "beef-stew",
+    "title": "Beef stew",
+    "kind": "meat",
+    "minutes": 150,
+    "summary": "Slow-cooked and deeply savoury.",
+    "ingredients": [
+      "500 g beef",
+      "2 onions",
+      "3 carrots",
+      "2 cups stock"
+    ],
+    "steps": [
+      "Brown the beef.",
+      "Add vegetables and stock.",
+      "Simmer for two hours."
+    ]
+  },
+  {
+    "slug": "rice-pudding",
+    "title": "Rice pudding",
+    "kind": "sweet",
+    "minutes": 60,
+    "summary": "Creamy oven-baked rice pudding.",
+    "ingredients": [
+      "80 g pudding rice",
+      "1 l milk",
+      "40 g sugar",
+      "Nutmeg"
+    ],
+    "steps": [
+      "Combine in a dish.",
+      "Bake slowly for an hour.",
+      "Grate nutmeg on top."
+    ]
+  }
+]

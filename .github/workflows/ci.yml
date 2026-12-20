@@ -1,0 +1,134 @@
+name: ci
+on:
+  push:
+  pull_request:
+    # `edited` re-checks the PR title when it changes; only the commits job runs for it.
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  commits:
+    # Every commit message (and the PR title, which becomes the squash-merge
+    # subject) must follow Conventional Commits 1.0.0. The local commit-msg hook
+    # can be skipped with --no-verify; this job cannot.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No `npm ci`: the checker has no dependencies.
+      # Event values go through env, never inline in the script (the PR title is untrusted input).
+      - name: Check commit messages
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$AFTER"
+          else
+            # New branch, or a force-push whose old head is gone: everything not on main.
+            base=origin/main
+            git rev-parse -q --verify "$base" >/dev/null || base="origin/$DEFAULT_BRANCH"
+            range="$base..$AFTER"
+          fi
+          node tests/tools/check-commits.ts --range "$range"
+      - name: Check pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node tests/tools/check-commits.ts --message "$TITLE"
+
+  branch:
+    # Branch names follow <type>/<description> (tests/tools/branch-names.ts).
+    # CI runs after the branch exists, so this flags it and, as a required
+    # check, blocks merging; the local pre-push hook stops it earlier.
+    if: github.event_name == 'pull_request' || github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Branch names are untrusted input: pass them through env, never inline.
+      - name: Check branch name
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+        run: node tests/tools/check-branch.ts --name "$BRANCH"
+
+  verify:
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Typecheck
+        run: node tests/tools/typecheck-all.ts
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Build all sites
+        run: npm run build:all
+      - name: Output audit
+        run: npm run test:audit
+      - name: Determinism
+        run: npm run test:determinism
+      - name: Removal test
+        run: npm run test:removal
+      - name: HTML validation
+        run: npm run test:html
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: End-to-end (chromium, firefox, webkit)
+        run: npx playwright test
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            reports/
+            playwright-report/
+          if-no-files-found: ignore
+
+  lighthouse:
+    needs: verify
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: chrome
+        uses: browser-actions/setup-chrome@v1
+      - run: npm ci
+      - run: npm run build:all
+      - name: Lighthouse baseline
+        run: npm run lighthouse
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: |
+            reports/
+            .lighthouseci/
+          if-no-files-found: ignore

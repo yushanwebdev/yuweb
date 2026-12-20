@@ -394,8 +394,14 @@ Contact form (when enabled): `<form method="post" action="${CONTACT_ACTION}">`,
 fields `name` (optional, `autocomplete="name"`), `email` (required,
 `type="email"`, `autocomplete="email"`), `message` (required,
 `maxlength="2000"`), ids equal to names, visible `<label for>`. `lib/contact.ts`
-exports a pure `renderContactForm({ action, values, errors })` used by the route
-**and** by the test server to re-render errors: each invalid field gets
+exports pure functions used by the route **and** by the test server:
+`validateContact(fields: Readonly<Record<string, string>>) => { values, errors }`
+(server-side rules: email required + shape `^[^\s@]+@[^\s@]+\.[^\s@]+$`,
+message required and ≤ 2000 chars, name ≤ 200 chars; never trusts the browser)
+and `contactPage(ctx: PageContext, state: { action: string | undefined; values;
+errors }) => Html` (the full document). The test server builds a `PageContext`
+itself (`href` via `relativeHref("/contact/", to)`, `assets: html\`\``,
+`canonical: undefined`, `routes: []`). On errors: each invalid field gets
 `aria-invalid="true"` and `aria-describedby="<id>-error"`; an error summary
 (`<h2>There is a problem</h2>` with links `#<id>`) is the first thing in
 `<main>`; submitted values are preserved (escaped). Success = `303` to
@@ -420,3 +426,15 @@ no document-wide teardown, survives back/forward cache restore (no `unload`
 handler). If the module or clipboard is blocked the mailto link still works.
 The route file must contain exactly one line `    modules: ["copy-email"],`
 (the removal test deletes it).
+
+## 14. Build outputs used by verification
+
+| Out dir | Command (from repo root) | Used for |
+|---|---|---|
+| `.out/personal` | `node packages/framework/src/cli.ts build sites/personal --out .out/personal --manifest .out/personal.manifest.json` | audit, html validation, e2e, Lighthouse |
+| `.out/personal-origin` | same with `SITE_ORIGIN=https://example.com` | feed/sitemap/canonical checks |
+| `.out/personal-form` | same with `CONTACT_ACTION=/contact/` | contact form e2e |
+| `.out/fixture` | `... build sites/fixture --out .out/fixture --manifest .out/fixture.manifest.json` | reuse proof, battery e2e, removal |
+
+Root script `build:all` produces all four. Test server ports: 4301 personal,
+4302 personal-form (+ `POST /contact/`), 4303 fixture, 4304 personal-origin.

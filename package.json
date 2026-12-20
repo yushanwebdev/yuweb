@@ -17,5 +17,24 @@
     "fast-check": "5.0.1",
     "typescript": "7.1.2",
     "vnu-jar": "26.12.17"
+  },
+  "scripts": {
+    "typecheck:framework": "tsc -p packages/framework",
+    "test:unit": "node --test \"packages/framework/test/**/*.test.ts\"",
+    "typecheck:sites": "tsc -p sites/personal && tsc -p sites/fixture && tsc -p sites/fixture/tsconfig.browser.json",
+    "build:all": "node packages/framework/src/cli.ts build sites/personal --out .out/personal --manifest .out/personal.manifest.json && SITE_ORIGIN=https://example.com node packages/framework/src/cli.ts build sites/personal --out .out/personal-origin --manifest .out/personal-origin.manifest.json && CONTACT_ACTION=/contact/ node packages/framework/src/cli.ts build sites/personal --out .out/personal-form --manifest .out/personal-form.manifest.json && node packages/framework/src/cli.ts build sites/fixture --out .out/fixture --manifest .out/fixture.manifest.json",
+    "typecheck:tests": "tsc -p tests",
+    "test:e2e": "playwright test",
+    "test:e2e:local": "playwright test --project=chromium",
+    "test:audit": "node tests/tools/audit.ts .out/personal .out/personal-origin .out/personal-form .out/fixture",
+    "test:determinism": "node tests/tools/determinism.ts sites/personal sites/fixture",
+    "test:removal": "node tests/tools/removal.ts",
+    "test:html": "node tests/tools/validate-html.ts .out/personal .out/personal-origin .out/personal-form .out/fixture",
+    "lighthouse": "node tests/tools/lighthouse.ts",
+    "check": "node tests/tools/typecheck-all.ts && npm run test:unit && npm run test:tools && npm run build:all && npm run test:audit && npm run test:determinism && npm run test:removal && npm run test:html && npm run test:e2e:local",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "test:tools": "node --test \"tests/tools/**/*.test.ts\"",
+    "test:commits": "node tests/tools/check-commits.ts --range origin/main..HEAD",
+    "test:branch": "node tests/tools/check-branch.ts --current"
   }
 }

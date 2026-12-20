@@ -1,0 +1,5 @@
+#!/bin/sh
+# Rejects pushes that would create or update a branch whose name breaks the
+# naming rule (tests/tools/branch-names.ts). Deletions and tags are not checked.
+# Installed by `npm install` / `npm ci` (the "prepare" script sets core.hooksPath).
+exec node "$(git rev-parse --show-toplevel)/tests/tools/check-branch.ts" --pre-push

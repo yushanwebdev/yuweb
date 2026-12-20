@@ -2,7 +2,17 @@
   "name": "@yuweb/framework",
   "version": "0.1.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "bin": { "yuweb": "./src/cli.ts" },
-  "engines": { "node": ">=22.18" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./build": "./src/build.ts",
+    "./emit": "./src/emit.ts",
+    "./serve": "./src/serve.ts",
+    "./modules": "./src/modules.ts"
+  },
+  "bin": {
+    "yuweb": "./src/cli.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
 }
