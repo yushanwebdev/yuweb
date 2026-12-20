@@ -1,0 +1,74 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Typecheck
+        run: node tests/tools/typecheck-all.ts
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Build all sites
+        run: npm run build:all
+      - name: Output audit
+        run: npm run test:audit
+      - name: Determinism
+        run: npm run test:determinism
+      - name: Removal test
+        run: npm run test:removal
+      - name: HTML validation
+        run: npm run test:html
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: End-to-end (chromium, firefox, webkit)
+        run: npx playwright test
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            reports/
+            playwright-report/
+          if-no-files-found: ignore
+
+  lighthouse:
+    needs: verify
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: chrome
+        uses: browser-actions/setup-chrome@v1
+      - run: npm ci
+      - run: npm run build:all
+      - name: Lighthouse baseline
+        run: npm run lighthouse
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: |
+            reports/
+            .lighthouseci/
+          if-no-files-found: ignore

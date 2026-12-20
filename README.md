@@ -1,0 +1,45 @@
+# yuweb
+
+A small static-site framework and a personal site built on it, following the
+"Web framework decisions" record: pages are plain HTML and CSS, work with
+JavaScript disabled, and ship **zero mandatory JavaScript**. Browser code is
+opt-in per page.
+
+```
+packages/framework   the reusable framework (TypeScript, zero dependencies)
+sites/personal       the personal site (placeholder content)
+sites/fixture        a second, different site that proves reuse
+tests/               browser tests, audits, determinism and removal checks
+docs/                spec, decisions, traceability, report, manual checks
+```
+
+## Use
+
+Requires Node ≥ 22.18 (runs TypeScript directly; no compile step).
+
+```bash
+npm ci
+npm run dev -w sites/personal          # http://127.0.0.1:4173, rebuilds on save
+npm run build -w sites/personal        # writes sites/personal/dist
+SITE_ORIGIN=https://your.domain npm run build -w sites/personal   # adds canonical, feed, sitemap
+npm run check                          # everything except Firefox/WebKit and Lighthouse
+```
+
+Edit content in `sites/personal/content/` (profile, projects, CV, posts in
+Markdown). Replace `you@example.com` before deploying.
+
+## Building a site with the framework
+
+```
+my-site/
+  site.config.ts        export default defineSite({ origin: process.env.SITE_ORIGIN })
+  routes/index.ts       export default page({ render: (ctx) => html`<!doctype html>…` })
+  routes/posts/[slug].ts  dynamicPage({ entries, render })
+  routes/feed.xml.ts    file({ render: (ctx) => … })
+  static/               hand-written files, copied byte for byte
+  modules/              optional browser modules; a page opts in with modules: ["name"]
+```
+
+A folder with only `static/` is already a valid site. See
+`docs/framework-spec.md` for the full API and `docs/decisions/` for why things
+are the way they are.

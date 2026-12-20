@@ -1,8 +1,11 @@
 :root { color-scheme: light dark; font-family: Georgia, "Times New Roman", serif; line-height: 1.55; }
-body { margin: 0; padding: 0 1rem 2rem; max-inline-size: 44rem; margin-inline: auto; }
+body { background: #fffdf9; color: #1f1a16; margin: 0; padding: 0 1rem 2rem; max-inline-size: 44rem; margin-inline: auto; }
 h1, h2 { line-height: 1.2; }
 a { color: #8a3b00; }
-@media (prefers-color-scheme: dark) { a { color: #ffb37a; } }
+@media (prefers-color-scheme: dark) {
+  body { background: #1b1714; color: #f3ede7; }
+  a { color: #ffb37a; }
+}
 :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .skip-link { position: absolute; inset-block-start: -4rem; }
 .skip-link:focus { inset-block-start: 0.5rem; }
