@@ -36,6 +36,15 @@ installs a `commit-msg` hook that checks each message; CI checks every commit
 in a pull request and its title. Check your branch before pushing with
 `npm run test:commits`. Rules: `docs/decisions/0014-conventional-commits.md`.
 
+## Branch names
+
+Branches are named `<type>/<description>` with the same types, e.g.
+`feat/contact-form` or `fix/12-dark-mode-contrast` (`main`, `claude/…` and
+GitHub-generated branches are exempt). A `pre-push` hook refuses badly named
+branches and CI checks every pull request. Check the current branch with
+`npm run test:branch`; rename with `git branch -m <new-name>`. Rules:
+`docs/decisions/0015-branch-names.md`.
+
 ## Building a site with the framework
 
 ```

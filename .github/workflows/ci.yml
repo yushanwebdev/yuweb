@@ -46,6 +46,23 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
         run: node tests/tools/check-commits.ts --message "$TITLE"
 
+  branch:
+    # Branch names follow <type>/<description> (tests/tools/branch-names.ts).
+    # CI runs after the branch exists, so this flags it and, as a required
+    # check, blocks merging; the local pre-push hook stops it earlier.
+    if: github.event_name == 'pull_request' || github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Branch names are untrusted input: pass them through env, never inline.
+      - name: Check branch name
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+        run: node tests/tools/check-branch.ts --name "$BRANCH"
+
   verify:
     if: github.event.action != 'edited'
     runs-on: ubuntu-latest

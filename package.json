@@ -34,6 +34,7 @@
     "check": "node tests/tools/typecheck-all.ts && npm run test:unit && npm run test:tools && npm run build:all && npm run test:audit && npm run test:determinism && npm run test:removal && npm run test:html && npm run test:e2e:local",
     "prepare": "git config core.hooksPath .githooks || true",
     "test:tools": "node --test \"tests/tools/**/*.test.ts\"",
-    "test:commits": "node tests/tools/check-commits.ts --range origin/main..HEAD"
+    "test:commits": "node tests/tools/check-commits.ts --range origin/main..HEAD",
+    "test:branch": "node tests/tools/check-branch.ts --current"
   }
 }

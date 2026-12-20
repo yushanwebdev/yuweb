@@ -22,3 +22,4 @@ change if the decision is reversed. Costs marked *measured* come from
 | [0012](0012-build-rejects-scripts.md) | The build rejects scripts on pages that did not opt in | Adopted |
 | [0013](0013-deferred-primitives.md) | Signals, router, hydration, stores, server code: not built | Declined for now |
 | [0014](0014-conventional-commits.md) | Every commit follows Conventional Commits 1.0.0 | Adopted |
+| [0015](0015-branch-names.md) | Branch names follow `<type>/<description>` | Adopted |
